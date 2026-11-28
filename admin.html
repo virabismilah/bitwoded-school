@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrator - BITWODED</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="logo.svg" alt="BITWODED logo">
+      <span>BITWODED</span>
+    </a>
+    <div class="tools">
+      <a class="btn sm alt" href="register.html">Registration page</a>
+      <a class="btn sm alt" href="index.html">Public site</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+<div class="wrap">
+
+  <div id="loginBox" class="card login">
+    <h2>Administrator sign in</h2>
+
+    <div id="demoNote" class="demo hidden">
+      Demo mode: data is saved only in this browser.
+      Use any email containing "admin" and the password demo.
+    </div>
+
+    <form id="loginForm">
+      <label>
+        Email
+        <input type="email" name="email" required autocomplete="username">
+      </label>
+
+      <label>
+        Password
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+
+      <button class="btn dark" type="submit">Sign in</button>
+      <div id="loginMsg" role="status" class="hidden"></div>
+    </form>
+  </div>
+
+  <div id="appBox" class="hidden">
+
+    <div class="bar">
+      <span>Signed in: <b id="who"></b></span>
+      <button class="btn sm" id="outBtn" type="button">Sign out</button>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+
+      <div class="tabs noprint">
+        <button id="tabR" aria-pressed="true">
+          Registrations <span id="cnt"></span>
+        </button>
+
+        <button id="tabN" aria-pressed="false">Announcements</button>
+        <button id="tabS" aria-pressed="false">Staff</button>
+        <button id="tabM" aria-pressed="false">Ministry Results</button>
+        <button id="tabE" aria-pressed="false">Ministry Registration</button>
+      </div>
+
+      <div class="noprint">
+        <button class="btn sm dark" id="csvBtn">Download CSV</button>
+        <button class="btn sm dark" id="prtBtn">Print list</button>
+      </div>
+
+    </div>
+
+    <!-- REGISTRATIONS -->
+    <div id="regPane">
+
+      <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+        <label style="max-width:200px">
+          Class
+          <select id="fltGrade"></select>
+        </label>
+
+        <label style="max-width:200px">
+          Status
+          <select id="fltStatus">
+            <option value="">All</option>
+            <option>pending</option>
+            <option>approved</option>
+            <option>rejected</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="summary"></p>
+      <div class="scroll" id="regTable"></div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div id="newsPane" class="hidden">
+
+      <form id="newsForm" style="margin-bottom:16px">
+        <label>
+          Title
+          <input name="title" required maxlength="120">
+        </label>
+
+        <label>
+          Message (write in both languages if you like)
+          <textarea name="body" rows="3" maxlength="800"></textarea>
+        </label>
+
+        <button class="btn dark" type="submit">Publish announcement</button>
+      </form>
+
+      <div id="newsAdmin"></div>
+    </div>
+
+    <!-- STAFF -->
+    <div id="staffPane" class="hidden">
+      <p>
+        People who can sign in. To add a registrar or administrator,
+        create the user in Supabase (Authentication, Users, Add user)
+        and then run the staff SQL shown at the bottom of setup.sql.
+      </p>
+
+      <div class="scroll" id="staffList"></div>
+    </div>
+
+    <!-- MINISTRY RESULTS -->
+    <div id="ministryPane" class="hidden">
+
+      <h2>Ministry Examination Results</h2>
+      <p>Manage official examination records by grade and academic year.</p>
+
+      <div class="tabs">
+        <button id="grade6Btn" aria-pressed="true">Grade 6</button>
+        <button id="grade8Btn" aria-pressed="false">Grade 8</button>
+      </div>
+
+      <label style="max-width:200px">
+        Academic year
+        <input id="examYear" type="text" placeholder="e.g. 2018 E.C.">
+      </label>
+
+      <div id="examSummary"></div>
+      <div class="scroll" id="examResultsList"></div>
+
+    </div>
+
+    <!-- MINISTRY REGISTRATION -->
+    <div id="ministryRegPane" class="hidden">
+
+      <h2>Ministry Examination Registration</h2>
+
+      <p>
+        Register existing Grade 6 and Grade 8 students
+        for ministry examinations.
+      </p>
+
+      <form id="ministryRegForm">
+
+        <label>
+          Select student
+          <select name="registration_id" id="ministryStudent" required>
+            <option value="">Choose a student</option>
+          </select>
+        </label>
+
+        <label>
+          Examination grade
+          <select name="exam_grade" required>
+            <option value="">Choose grade</option>
+            <option value="6">Grade 6</option>
+            <option value="8">Grade 8</option>
+          </select>
+        </label>
+
+        <label>
+          Academic year
+          <input
+            name="academic_year"
+            type="text"
+            placeholder="e.g. 2019 E.C."
+            required
+          >
+        </label>
+
+        <label>
+          Candidate number
+          <input
+            name="candidate_number"
+            type="text"
+            placeholder="Enter assigned candidate number"
+            required
+          >
+        </label>
+
+        <label>
+          Examination center
+          <input
+            name="exam_center"
+            type="text"
+            placeholder="Examination center"
+          >
+        </label>
+
+        <label>
+          Student photo
+          <input
+            name="student_photo"
+            type="file"
+            accept="image/*"
+          >
+        </label>
+
+        <button class="btn dark" type="submit">
+          Register for Ministry Exam
+        </button>
+
+        <p id="ministryRegMsg" role="status"></p>
+
+      </form>
+
+      <h3>Registered Candidates</h3>
+      <div class="scroll" id="ministryRegList"></div>
+
+    </div>
+
+  </div>
+  <!-- END OF APPBOX -->
+
+</div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <div id="dlgBody"></div>
+  <button class="btn sm dark" id="dlgClose">Close</button>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+</html>

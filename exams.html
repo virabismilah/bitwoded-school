@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Past ministry exams - BITWODED</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><img src="logo.svg" alt="BITWODED logo"><span>BITWODED</span></a>
+  <div class="tools"><a class="btn sm alt" href="index.html">Home</a><button id="langBtn" class="btn sm alt" type="button">አማርኛ</button></div>
+</div></header>
+
+<main><section><div class="wrap">
+  <h2>Past ministry exams</h2>
+  <p style="max-width:62ch">Practice with exams from the last four years. Try each exam first, then check your answers with the answer file.</p>
+  <div class="tabs" id="gradeTabs"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px">
+    <label style="max-width:200px">Year<select id="fltYear"></select></label>
+    <label style="max-width:240px">Subject<select id="fltSubject"></select></label>
+  </div>
+  <div id="examList"></div>
+
+  <!-- Online Mock Examination -->
+  <section id="mockExamination" style="margin-top:32px">
+    <h2>Online Mock Examination</h2>
+    <p>Test your knowledge with practice questions for Grade 6 and Grade 8.</p>
+
+    <div class="card" style="max-width:600px">
+      <label>
+        Select Grade
+        <select id="mockGrade">
+          <option value="6">Grade 6</option>
+          <option value="8">Grade 8</option>
+        </select>
+      </label>
+
+      <label>
+        Select Subject
+        <select id="mockSubject">
+          <option value="Mathematics">Mathematics</option>
+          <option value="English">English</option>
+          <option value="Science">Science</option>
+        </select>
+      </label>
+
+      <button class="btn dark" type="button" id="startMock">
+        Start Mock Examination
+      </button>
+    </div>
+
+    <div id="mockExamArea"></div>
+  </section>
+
+</div>
+</div>
+  <p class="small">Exam papers are for practice. Always study with your teacher and your textbooks too.</p>
+  <p class="small">Ask your subject teacher if you do not understand an answer.</p>
+</div></section></main>
+
+<script src="js/config.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/exams.js"></script>
+<script src="js/mock-exam.js"></script>
+<script src="js/i18n.js"></script></body>
+</html>

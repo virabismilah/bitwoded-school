@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BITWODED Elementary School</title>
+<meta name="description" content="BITWODED W/GABRIELBESHAH Elementary School: kindergarten to Grade 8.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#top"><img src="logo.svg" alt="BITWODED logo"><span>BITWODED</span></a>
+  <nav id="nav">
+    <a href="#about">About</a><a href="#classes">Classes</a><a href="exams.html">Exams</a><a href="#admissions">Admissions</a><a href="#gallery" id="navGal" class="hidden">Gallery</a><a href="#news">News</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="tools"><button id="langBtn" class="btn sm alt" type="button">አማርኛ</button><button id="burger" aria-label="Menu" aria-expanded="false">Menu</button></div>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+  <img src="logo.svg" alt="BITWODED W/GABRIELBESHAH Elementary School emblem">
+  <div>
+    <h1>BITWODED</h1>
+    <p class="full">W/GABRIELBESHAH Elementary School</p>
+    <p>Kindergarten to Grade 8 in a caring, safe school where every child is known by name. Registration for the new school year is open.</p>
+    <div class="row"><a class="btn" href="#admissions">How to register</a><a class="btn alt" href="#classes">See our classes</a></div>
+  </div>
+</div>
+<svg class="wave" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 C200 48 400 0 600 24 S1000 48 1200 24 V48 H0Z" fill="#fff"/></svg>
+</div>
+
+<div class="wrap facts">
+  <div><b>KG to Grade 8</b>Kindergarten and primary</div>
+  <div><b>Two or more sections</b>In every grade</div>
+  <div><b>Grades 6 and 8</b>Ministry exam classes</div>
+  <div><b id="phoneFact">Call Us</b>+251910044315</div>
+</div>
+
+<section class="stats hidden" id="stats"><div class="wrap" id="statsRow"></div></section>
+
+<section id="about"><div class="wrap">
+  <h2>About our school</h2>
+  <p style="max-width:62ch">BITWODED W/GABRIEL BESHAH Elementary School serves the families of our community from kindergarten through Grade 8. Our teachers work closely with parents so each student grows in knowledge, character and confidence.</p>
+  <div class="grid" style="margin-top:20px">
+    <div class="card"><h3>Our mission</h3>Give every child a strong start in reading, writing and mathematics in a safe and respectful place.</div>
+    <div class="card"><h3>Our vision</h3>Graduates who love learning, serve their community and are ready for the next level of school.</div>
+    <div class="card"><h3>Our values</h3>Respect, honesty, responsibility, and care for each other and our environment.</div>
+  </div>
+  <div id="director" class="dir hidden"></div>
+</div></section>
+
+<section id="why" class="tint"><div class="wrap">
+  <h2>Why families choose us</h2>
+  <div class="feat" id="features"></div>
+</div></section>
+
+<section id="classes"><div class="wrap">
+  <h2>Classes and sections</h2>
+  <h3>Kindergarten</h3><div class="chips" id="kgChips"></div>
+  <h3>Primary school</h3><div class="chips" id="prChips"></div>
+  <p><span class="badge">Ministry exam</span> Grades 6 and 8 prepare for the national ministry exams, with extra revision classes.</p>
+  <p><a class="btn dark" href="exams.html">Past ministry exams and answers</a></p>
+</div></section>
+
+<section id="admissions" class="tint"><div class="wrap">
+  <h2>Admissions</h2>
+  <p>Registration is done at the school office by our authorized registration staff. Parents do not need an account.</p>
+  <ol class="steps">
+    <li><h3>Visit the school office</h3>Bring the documents listed below.</li>
+    <li><h3>Staff register your child</h3>Our registration staff enter the details and take photos.</li>
+    <li><h3>Section and confirmation</h3>The school assigns a section and calls you to confirm.</li>
+    <li><h3>Start school</h3>Your child joins the class on the first day.</li>
+  </ol>
+  <p><b>Please bring:</b> the child’s birth certificate or proof of age, the parent or guardian’s ID, and the last report card for Grades 2 to 8.</p>
+</div></section>
+
+<section id="calendar" class="hidden"><div class="wrap">
+  <h2>School calendar</h2>
+  <ul class="cal" id="calList"></ul>
+</div></section>
+
+<section id="gallery" class="tint hidden"><div class="wrap">
+  <h2>Photos and video</h2>
+  <div id="media"></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="news"><div class="wrap news">
+  <h2>School news</h2>
+  <div id="newsList">Loading news…</div>
+</div></section>
+
+<section id="faq" class="tint"><div class="wrap">
+  <h2>Frequently asked questions</h2>
+  <div id="faqList"></div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>Contact and visit</h2>
+  <div class="grid" id="contactCards"></div>
+  <div id="map"></div>
+</div></section>
+</main>
+
+<dialog id="lb"><img id="lbImg" alt=""><p id="lbCap"></p><button class="btn sm dark" id="lbClose">Close</button></dialog>
+
+<footer><div class="wrap foot">
+  <div><b>BITWODED W/GABRIEL BESHAH Elementary School</b></div>
+  <div><a href="#about">About</a> · <a href="#admissions">Admissions</a> · <a href="#contact">Contact</a> · <a href="register.html">Staff portal</a></div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/db.js"></script>
+<script src="js/public.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>
