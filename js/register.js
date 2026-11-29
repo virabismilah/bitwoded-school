@@ -7,7 +7,7 @@ function formHTML(kind){
   return `<h3>${kg ? "Kindergarten registration" : "Grade 1 to 8 registration"}</h3>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   ${L("Child’s full name", '<input name="child_name" required maxlength="100">')}
-  <div class="two">${L("Date of birth", '<input type="date" name="birth_date" required>')}${L("Gender", `<select name="gender">${opts(["Girl","Boy"])}</select>`)}</div>
+  <div class="two">${L("Date of birth", '<input type="date" name="birth_date" required>')}${L("Gender", `<select name="gender">${opts(["female","male"])}</select>`)}</div>
   ${kg ? L("KG level", `<select name="grade">${opts(CFG.kg)}</select>`) : L("Grade applying for", `<select name="grade" id="gradeSel">${opts(CFG.grades.map(gradeName))}</select>`)}
   ${kg ? "" : `<div id="examBox" class="msg warn hidden"><b>Ministry exam class.</b> Grades 6 and 8 sit the national exam. Please give the student’s ministry or school ID number if you have one, and bring last year’s report card.${L("Student ID or ministry registration number", '<input name="exam_ref" maxlength="60">')}</div>
   ${L("Previous school (if any)", '<input name="prev_school" maxlength="120">')}`}

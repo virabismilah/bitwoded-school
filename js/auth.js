@@ -2,36 +2,49 @@
 // This only controls what the page shows; the database rules (setup.sql) are the real protection.
 const Auth = {
   async role(user) {
-    const { data } = await sb.from("staff").select("role,full_name").eq("user_id", user.id).maybeSingle();
-    return data ? { role: data.role, name: data.full_name || user.email } : null;
-  },
+  const { data, error } = await sb
+    .from("staff")
+    .select("role,full_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data
+    ? { role: data.role, name: data.full_name || user.email }
+    : null;
+},
   async restore() {
-    if (!sb) { try { return JSON.parse(sessionStorage.getItem("sch_user")); } catch (e) { return null; } }
-    const { data: { session } } = await sb.auth.getSession();
-    return session ? Auth.role(session.user) : null;
-  },
-  async signIn(email, password) {
-    if (!sb) {
-      if (password !== "demo") throw new Error("bad");
-      const u = { role: /admin/i.test(email) ? "admin" : "registrar", name: email };
-      try { sessionStorage.setItem("sch_user", JSON.stringify(u)); } catch (e) {}
-      return u;
-    }
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    const u = await Auth.role(data.user);
-    if (!u) { await sb.auth.signOut(); throw new Error("not staff"); }
-    return u;
-  },
-  async signOut() {
-    if (sb) await sb.auth.signOut();
-    try { sessionStorage.removeItem("sch_user"); } catch (e) {}
+  if (!sb) return null;
+
+  const { data: { session } } = await sb.auth.getSession();
+  return session ? Auth.role(session.user) : null;
+},
+async signIn(email, password) {
+  if (!sb) {
+    throw new Error("Supabase is unavailable. Please check your connection and configuration.");
   }
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+  if (error) throw error;
+
+  const u = await Auth.role(data.user);
+
+  if (!u) {
+    await sb.auth.signOut();
+    throw new Error("not staff");
+  }
+
+  return u;
+},
+  async signOut() {
+  if (sb) await sb.auth.signOut();
+},
 };
 
 // need = "staff" (registrar or admin) or "admin". onReady runs once a allowed person is signed in.
 function bindAuthUI(need, onReady) {
-  $("demoNote") && $("demoNote").classList.toggle("hidden", !!sb);
   const show = u => {
     const ok = !!u && (need === "staff" || u.role === "admin");
     $("loginBox").classList.toggle("hidden", ok);

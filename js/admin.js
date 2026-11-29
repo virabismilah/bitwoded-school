@@ -1,5 +1,11 @@
 // Administrator dashboard
 
+// ----- DASHBOARD TABS ----
+// Administrator dashboard
+
+// ----- DASHBOARD TABS -----
+// Administrator dashboard
+
 // ----- DASHBOARD TABS -----
 
 function setTab(t) {
@@ -34,22 +40,15 @@ async function loadStaff() {
     $("staffList").innerHTML = `
       <table>
         <thead>
-          <tr>
-            <th>Name</th>
-            <th>Role</th>
-          </tr>
+          <tr><th>Name</th><th>Role</th></tr>
         </thead>
         <tbody>
-          ${l
-            .map(
-              (x) => `
+          ${l.map((x) => `
             <tr>
               <td>${esc(x.full_name || "(no name)")}</td>
               <td>${esc(x.role)}</td>
             </tr>
-          `,
-            )
-            .join("")}
+          `).join("")}
         </tbody>
       </table>
     `;
@@ -88,7 +87,6 @@ async function loadExamResults() {
     renderExamResults();
   } catch (error) {
     console.error(error);
-
     $("examResultsList").textContent =
       "Could not load examination records. Check your database permissions and tables.";
   }
@@ -100,7 +98,7 @@ function renderExamResults() {
   const list = examCache.filter(
     (r) =>
       String(r.registrations?.grade || "") === selectedExamGrade &&
-      (!year || String(r.academic_year).toLowerCase().includes(year)),
+      (!year || String(r.academic_year || "").toLowerCase().includes(year)),
   );
 
   $("examSummary").textContent =
@@ -124,11 +122,8 @@ function renderExamResults() {
           <th>Subject marks</th>
         </tr>
       </thead>
-
       <tbody>
-        ${list
-          .map(
-            (r) => `
+        ${list.map((r) => `
           <tr>
             <td>${esc(r.registrations?.child_name || "Unknown")}</td>
             <td>${esc(r.registrations?.section || "-")}</td>
@@ -136,19 +131,14 @@ function renderExamResults() {
             <td>${esc(r.candidate_number || "-")}</td>
             <td>${esc(r.result_status)}</td>
             <td>
-              ${
-                (r.ministry_exam_subject_marks || [])
-                  .map(
-                    (m) =>
-                      `${esc(m.subject_name)}: ${esc(m.mark ?? m.result_text ?? "-")}`,
-                  )
-                  .join("<br>") || "-"
-              }
+              ${(r.ministry_exam_subject_marks || [])
+                .map((m) =>
+                  `${esc(m.subject_name)}: ${esc(m.mark ?? m.result_text ?? "-")}`,
+                )
+                .join("<br>") || "-"}
             </td>
           </tr>
-        `,
-          )
-          .join("")}
+        `).join("")}
       </tbody>
     </table>
   `;
@@ -158,7 +148,7 @@ function renderExamResults() {
 
 $("fltGrade").innerHTML =
   `<option value="">All classes</option>` +
-  allClasses.map((g) => `<option>${g}</option>`).join("");
+  allClasses.map((g) => `<option>${esc(g)}</option>`).join("");
 
 $("fltGrade").onchange = $("fltStatus").onchange = () => renderRegs();
 
@@ -173,7 +163,6 @@ function renderRegs() {
   );
 
   $("cnt").textContent = "(" + regCache.length + ")";
-
   $("summary").textContent =
     `${list.length} shown. Approved: ${list.filter((r) => r.status === "approved").length}, pending: ${list.filter((r) => r.status === "pending").length}.`;
 
@@ -188,143 +177,179 @@ function renderRegs() {
             <th>Section</th>
             <th>Guardian</th>
             <th>Status</th>
-            <th class="noprint"></th>
+            <th class="noprint">Actions</th>
           </tr>
         </thead>
-
         <tbody>
-          ${list
-            .map(
-              (r) => `
+          ${list.map((r) => `
             <tr>
               <td>
                 ${fmt(r.created_at)}
                 <br>
                 <small>${esc(String(r.id).slice(0, 6).toUpperCase())}</small>
               </td>
-
               <td>
                 ${esc(r.child_name)}
                 <br>
                 <small>${esc(r.gender)}</small>
               </td>
-
               <td>
                 ${esc(r.grade)}
                 ${isExam(r.grade) ? ' <span class="badge">Exam</span>' : ""}
               </td>
-
               <td>
                 <select data-sec="${esc(r.id)}" aria-label="Section">
                   <option value="">None</option>
-                  ${CFG.sections
-                    .map(
-                      (x) => `
-                    <option ${r.section === x ? "selected" : ""}>${x}</option>
-                  `,
-                    )
-                    .join("")}
+                  ${CFG.sections.map((x) => `
+                    <option value="${esc(x)}" ${r.section === x ? "selected" : ""}>${esc(x)}</option>
+                  `).join("")}
                 </select>
               </td>
-
               <td>
                 ${esc(r.guardian)}
                 <br>
                 <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
               </td>
-
               <td>
                 <select data-st="${esc(r.id)}" aria-label="Status">
-                  ${["pending", "approved", "rejected"]
-                    .map(
-                      (x) => `
-                    <option ${r.status === x ? "selected" : ""}>${x}</option>
-                  `,
-                    )
-                    .join("")}
+                  ${["pending", "approved", "rejected"].map((x) => `
+                    <option value="${x}" ${r.status === x ? "selected" : ""}>${x}</option>
+                  `).join("")}
                 </select>
               </td>
-
               <td class="noprint">
                 <button class="btn sm dark" data-view="${esc(r.id)}">View</button>
+                <button class="btn sm" data-edit="${esc(r.id)}">Edit</button>
                 <button class="btn sm" data-del="${esc(r.id)}">Delete</button>
               </td>
             </tr>
-          `,
-            )
-            .join("")}
+          `).join("")}
         </tbody>
       </table>
     `
-    : "<p>No registrations match.</p>";
+    : "<p>No registrations found.</p>";
 }
-
 async function refreshAdmin() {
   try {
     regCache = await db.regs();
     renderRegs();
 
     const n = await db.news();
-
-    $("newsAdmin").innerHTML = n
-      .map(
-        (x) => `
-      <p>
-        <b>${esc(x.title)}</b>
-        <small>${fmt(x.created_at)}</small>
-        <button class="btn sm" data-dn="${esc(x.id)}">Delete</button>
-      </p>
-    `,
-      )
-      .join("");
-  } catch (err) {
-    console.error(err);
-
-    $("regTable").textContent =
-      "Could not load data. Check your Supabase setup and that you signed in as admin.";
+    $("newsAdmin").innerHTML = n.length
+      ? n.map((x) => `
+          <article class="news-admin-item">
+            <h3>${esc(x.title || x.headline || "Announcement")}</h3>
+            <p>${esc(x.body || x.content || x.message || "")}</p>
+            <small>${fmt(x.created_at)}</small>
+            <button class="btn sm" data-dn="${esc(x.id)}">Delete</button>
+          </article>
+        `).join("")
+      : "<p>No announcements yet.</p>";
+  } catch (error) {
+    console.error(error);
+    $("regTable").textContent = "Could not load registrations.";
+    $("newsAdmin").textContent = "Could not load announcements.";
   }
 }
 
+// Change section or approval status.
 $("regTable").onchange = async (e) => {
-  const t = e.target;
-  const id = t.dataset.st || t.dataset.sec;
-
+  const sectionId = e.target.dataset.sec;
+  const statusId = e.target.dataset.st;
+  const id = sectionId || statusId;
   if (!id) return;
 
-  const patch = t.dataset.st
-    ? { status: t.value }
-    : { section: t.value || null };
+  const patch = sectionId
+    ? { section: e.target.value || null }
+    : { status: e.target.value };
 
   try {
     await db.update(id, patch);
-
-    regCache = regCache.map((r) => (r.id === id ? { ...r, ...patch } : r));
-
+    regCache = regCache.map((r) =>
+      String(r.id) === String(id) ? { ...r, ...patch } : r,
+    );
     renderRegs();
-  } catch (err) {
-    console.error(err);
-    alert("Could not save the change.");
+  } catch (error) {
+    console.error(error);
+    alert("Could not update the student registration.");
+    await refreshAdmin();
   }
 };
 
+// View, edit, and delete school registrations.
 $("regTable").onclick = async (e) => {
-  const t = e.target;
+  const button = e.target.closest("button");
+  if (!button) return;
 
-  const r = regCache.find((x) => x.id === (t.dataset.view || t.dataset.del));
+  const editId = button.dataset.edit;
+  const viewId = button.dataset.view;
+  const deleteId = button.dataset.del;
 
-  if (!r) return;
+  if (editId) {
+    const r = regCache.find((x) => String(x.id) === String(editId));
+    if (!r) return;
 
-  if (t.dataset.del) {
-    if (confirm("Delete this registration and its photos for good?")) {
-      try {
-        await db.delReg(r);
-        await refreshAdmin();
-      } catch (err) {
-        console.error(err);
-        alert("Could not delete.");
-      }
+    const fields = [
+      ["child_name", "Student name"],
+      ["birth_date", "Birth date"],
+      ["gender", "Gender"],
+      ["guardian", "Guardian name"],
+      ["relation", "Guardian relationship"],
+      ["phone", "Phone"],
+      ["phone2", "Second phone"],
+      ["address", "Village / address"],
+      ["prev_school", "Previous school"],
+      ["exam_ref", "Student / ministry ID"],
+      ["health", "Health notes"],
+      ["pickup", "Pick-up information"],
+      ["notes", "Additional notes"],
+    ];
+
+    const patch = {};
+    for (const [key, label] of fields) {
+      const value = prompt(label, r[key] ?? "");
+      if (value === null) return;
+      patch[key] = value.trim() || null;
     }
 
+    if (!patch.child_name) {
+      alert("Student name cannot be empty.");
+      return;
+    }
+
+    try {
+      await db.update(r.id, patch);
+      regCache = regCache.map((x) =>
+        String(x.id) === String(r.id) ? { ...x, ...patch } : x,
+      );
+      renderRegs();
+      alert("Student registration updated successfully.");
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Could not update the student registration.");
+    }
+    return;
+  }
+
+  const targetId = viewId || deleteId;
+  if (!targetId) return;
+
+  const r = regCache.find((x) => String(x.id) === String(targetId));
+  if (!r) return;
+
+  if (deleteId) {
+    if (!confirm(
+      "Permanently delete this student, linked Ministry Registrations, and associated photos? Official Ministry Results will prevent deletion.",
+    )) return;
+
+    try {
+      await db.delReg(r);
+      await refreshAdmin();
+      alert("Student registration deleted.");
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Could not delete the student registration.");
+    }
     return;
   }
 
@@ -346,21 +371,15 @@ $("regTable").onclick = async (e) => {
 
   $("dlgBody").innerHTML = `
     <h3>${esc(r.child_name)}</h3>
-
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <img id="pc" alt="Child photo">
       <img id="pp" alt="Parent photo">
     </div>
-
     <dl>
-      ${rows
-        .map(
-          (x) => `
+      ${rows.map((x) => `
         <dt>${esc(x[0])}</dt>
         <dd>${esc(x[1])}</dd>
-      `,
-        )
-        .join("")}
+      `).join("")}
     </dl>
   `;
 
@@ -369,12 +388,16 @@ $("regTable").onclick = async (e) => {
   [
     ["pc", r.child_photo],
     ["pp", r.parent_photo],
-  ].forEach(async ([id, p]) => {
-    const u = await db.photoUrl(p);
-
-    if (u) {
-      $(id).src = u;
-    } else {
+  ].forEach(async ([id, path]) => {
+    try {
+      const url = await db.photoUrl(path);
+      if (url) {
+        $(id).src = url;
+      } else {
+        $(id).classList.add("hidden");
+      }
+    } catch (error) {
+      console.error(error);
       $(id).classList.add("hidden");
     }
   });
@@ -385,11 +408,16 @@ $("dlgClose").onclick = () => $("dlg").close();
 // ----- ANNOUNCEMENTS -----
 
 $("newsAdmin").onclick = async (e) => {
-  const id = e.target.dataset.dn;
+  const button = e.target.closest("[data-dn]");
+  const id = button?.dataset.dn;
+  if (!id || !confirm("Delete this announcement?")) return;
 
-  if (id && confirm("Delete this announcement?")) {
+  try {
     await db.delNews(id);
-    refreshAdmin();
+    await refreshAdmin();
+  } catch (error) {
+    console.error(error);
+    alert("Could not delete the announcement.");
   }
 };
 
@@ -398,7 +426,6 @@ $("newsForm").onsubmit = async (e) => {
 
   try {
     await db.addNews(Object.fromEntries(new FormData(e.target)));
-
     e.target.reset();
     await refreshAdmin();
   } catch (error) {
@@ -413,33 +440,14 @@ $("prtBtn").onclick = () => window.print();
 
 $("csvBtn").onclick = () => {
   const cols = [
-    "created_at",
-    "kind",
-    "grade",
-    "section",
-    "child_name",
-    "birth_date",
-    "gender",
-    "guardian",
-    "relation",
-    "phone",
-    "phone2",
-    "address",
-    "prev_school",
-    "exam_ref",
-    "health",
-    "pickup",
-    "notes",
-    "status",
+    "created_at", "kind", "grade", "section", "child_name", "birth_date",
+    "gender", "guardian", "relation", "phone", "phone2", "address",
+    "prev_school", "exam_ref", "health", "pickup", "notes", "status",
   ];
 
   const cell = (v) => {
     let s = String(v ?? "");
-
-    if (/^[=+\-@]/.test(s)) {
-      s = "'" + s;
-    }
-
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   };
 
@@ -449,15 +457,13 @@ $("csvBtn").onclick = () => {
   ].join("\n");
 
   const a = document.createElement("a");
-
-  a.href = URL.createObjectURL(
-    new Blob(["\ufeff" + csv], {
-      type: "text/csv",
-    }),
+  const url = URL.createObjectURL(
+    new Blob(["\ufeff" + csv], { type: "text/csv" }),
   );
-
+  a.href = url;
   a.download = "registrations.csv";
   a.click();
+  URL.revokeObjectURL(url);
 };
 
 // ----- MINISTRY REGISTRATION -----
@@ -466,52 +472,44 @@ let ministryRegCache = [];
 
 function getExamGrade(grade) {
   const value = String(grade || "").toLowerCase();
-
   if (/\b6\b/.test(value)) return "6";
   if (/\b8\b/.test(value)) return "8";
-
   return "";
 }
 
 async function loadMinistryRegs() {
   $("ministryRegList").textContent = "Loading candidates...";
-
   $("ministryStudent").innerHTML = '<option value="">Choose a student</option>';
 
   try {
     regCache = await db.regs();
-
-    const students = regCache.filter(
+        const students = regCache.filter(
       (r) =>
-        r.status === "approved" && ["6", "8"].includes(getExamGrade(r.grade)),
+        r.status === "approved" &&
+        ["6", "8"].includes(getExamGrade(r.grade)),
     );
 
     $("ministryStudent").innerHTML =
       '<option value="">Choose a student</option>' +
-      students
-        .map(
-          (r) => `
+      students.map((r) => `
         <option value="${esc(r.id)}">
           ${esc(r.child_name)} - ${esc(r.grade)}
         </option>
-      `,
-        )
-        .join("");
+      `).join("");
 
     ministryRegCache = await db.ministryRegs();
-
     renderMinistryRegs();
   } catch (error) {
     console.error(error);
-
     $("ministryRegList").textContent =
       "Could not load ministry registrations. Check your database setup.";
   }
 }
 
-// Show selected student's details.
 $("ministryStudent").onchange = () => {
-  const student = regCache.find((r) => r.id === $("ministryStudent").value);
+  const student = regCache.find(
+    (r) => String(r.id) === String($("ministryStudent").value),
+  );
 
   $("ministryStudentInfo").textContent = student
     ? `Student: ${student.child_name} | School grade: ${student.grade} | Section: ${student.section || "-"}`
@@ -534,43 +532,30 @@ function renderMinistryRegs() {
           <th>Academic year</th>
           <th>Center</th>
           <th>Status</th>
+          <th>Actions</th>
         </tr>
       </thead>
-
       <tbody>
-        ${ministryRegCache
-          .map(
-            (r) => `
+        ${ministryRegCache.map((r) => `
           <tr>
             <td>${esc(r.candidate_number)}</td>
-
-            <td>
-              ${esc(r.registrations?.child_name || "Student")}
-            </td>
-
+            <td>${esc(r.registrations?.child_name || "Student")}</td>
             <td>Grade ${esc(r.exam_grade)}</td>
-
             <td>${esc(r.academic_year)}</td>
-
             <td>${esc(r.exam_center || "-")}</td>
-
             <td>
               <select data-ministry-status="${esc(r.id)}">
-                ${["registered", "verified", "cancelled"]
-                  .map(
-                    (s) => `
-                  <option value="${s}" ${r.status === s ? "selected" : ""}>
-                    ${s}
-                  </option>
-                `,
-                  )
-                  .join("")}
+                ${["registered", "verified", "cancelled"].map((s) => `
+                  <option value="${s}" ${r.status === s ? "selected" : ""}>${s}</option>
+                `).join("")}
               </select>
             </td>
+            <td>
+              <button class="btn sm" data-ministry-edit="${esc(r.id)}">Edit</button>
+              <button class="btn sm" data-ministry-delete="${esc(r.id)}">Delete</button>
+            </td>
           </tr>
-        `,
-          )
-          .join("")}
+        `).join("")}
       </tbody>
     </table>
   `;
@@ -582,8 +567,9 @@ $("ministryRegForm").onsubmit = async (e) => {
 
   const form = e.target;
   const data = Object.fromEntries(new FormData(form));
-
-  const student = regCache.find((r) => r.id === data.registration_id);
+  const student = regCache.find(
+    (r) => String(r.id) === String(data.registration_id),
+  );
 
   if (!student) {
     $("ministryRegMsg").textContent = "Please select a student.";
@@ -596,8 +582,8 @@ $("ministryRegForm").onsubmit = async (e) => {
     return;
   }
 
-  const candidateNumber = data.candidate_number.trim();
-  const academicYear = data.academic_year.trim();
+  const candidateNumber = String(data.candidate_number || "").trim();
+  const academicYear = String(data.academic_year || "").trim();
 
   if (!candidateNumber || !academicYear) {
     $("ministryRegMsg").textContent =
@@ -607,8 +593,8 @@ $("ministryRegForm").onsubmit = async (e) => {
 
   const duplicate = ministryRegCache.some(
     (r) =>
-      r.registration_id === data.registration_id &&
-      r.academic_year.toLowerCase() === academicYear.toLowerCase(),
+      String(r.registration_id) === String(data.registration_id) &&
+      String(r.academic_year || "").toLowerCase() === academicYear.toLowerCase(),
   );
 
   if (duplicate) {
@@ -621,16 +607,13 @@ $("ministryRegForm").onsubmit = async (e) => {
 
   try {
     let photoPath = null;
-
-    const photo = form.elements.student_photo.files[0];
+    const photo = form.elements.student_photo?.files?.[0];
 
     if (photo) {
       if (photo.type !== "image/jpeg") {
         throw new Error("Please upload a JPG or JPEG photo.");
       }
-
       photoPath = "ministry/" + crypto.randomUUID() + ".jpg";
-
       await db.photo(photoPath, photo);
     }
 
@@ -639,43 +622,117 @@ $("ministryRegForm").onsubmit = async (e) => {
       candidate_number: candidateNumber,
       exam_grade: data.exam_grade,
       academic_year: academicYear,
-      exam_center: data.exam_center.trim() || null,
+      exam_center: String(data.exam_center || "").trim() || null,
       student_photo_path: photoPath,
     });
 
     $("ministryRegMsg").textContent = "Candidate registered successfully.";
-
     form.reset();
     $("ministryStudentInfo").textContent = "";
-
-    ministryRegCache = await db.ministryRegs();
-    renderMinistryRegs();
+    await loadMinistryRegs();
   } catch (error) {
     console.error(error);
-
     $("ministryRegMsg").textContent = error.message || "Registration failed.";
+  }
+};
+
+// Edit or delete a Ministry Registration.
+$("ministryRegList").onclick = async (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+
+  const editId = button.dataset.ministryEdit;
+  const deleteId = button.dataset.ministryDelete;
+
+  if (editId) {
+    const r = ministryRegCache.find(
+      (x) => String(x.id) === String(editId),
+    );
+    if (!r) return;
+
+    const candidateNumber = prompt(
+      "Candidate number:",
+      r.candidate_number || "",
+    );
+    if (candidateNumber === null) return;
+
+    const academicYear = prompt(
+      "Academic year:",
+      r.academic_year || "",
+    );
+    if (academicYear === null) return;
+
+    const examCenter = prompt(
+      "Examination center:",
+      r.exam_center || "",
+    );
+    if (examCenter === null) return;
+
+    const examGrade = prompt(
+      "Examination grade (6 or 8):",
+      String(r.exam_grade || ""),
+    );
+    if (examGrade === null) return;
+
+    if (!candidateNumber.trim() || !academicYear.trim()) {
+      alert("Candidate number and academic year are required.");
+      return;
+    }
+
+    if (!["6", "8"].includes(examGrade.trim())) {
+      alert("Examination grade must be 6 or 8.");
+      return;
+    }
+
+    try {
+      await db.updateMinistryReg(r.id, {
+        candidate_number: candidateNumber.trim(),
+        academic_year: academicYear.trim(),
+        exam_center: examCenter.trim() || null,
+        exam_grade: examGrade.trim(),
+      });
+      await loadMinistryRegs();
+      alert("Ministry Registration updated successfully.");
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Could not update Ministry Registration.");
+    }
+    return;
+  }
+
+  if (deleteId) {
+    if (!confirm(
+      "Permanently delete this Ministry Registration and its stored student photo?",
+    )) return;
+
+    try {
+      await db.deleteMinistryReg(deleteId);
+      await loadMinistryRegs();
+      alert("Ministry Registration deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Could not delete Ministry Registration.");
+    }
   }
 };
 
 // Update candidate status.
 $("ministryRegList").onchange = async (e) => {
   const id = e.target.dataset.ministryStatus;
-
   if (!id) return;
 
   const newStatus = e.target.value;
 
   try {
     await db.updateMinistryRegStatus(id, newStatus);
-
     ministryRegCache = ministryRegCache.map((r) =>
-      r.id === id ? { ...r, status: newStatus } : r,
+      String(r.id) === String(id) ? { ...r, status: newStatus } : r,
     );
-
     renderMinistryRegs();
   } catch (error) {
     console.error(error);
     alert("Could not update candidate status.");
+    await loadMinistryRegs();
   }
 };
 
